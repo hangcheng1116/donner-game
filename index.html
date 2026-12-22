@@ -46,7 +46,6 @@ main{flex:1;padding:22px max(5vw,18px) 40px;width:100%;max-width:760px;margin:0 
 .note{font-size:15px;color:var(--mid)}
 a{color:var(--ink)}
 .qr{width:min(260px,60vw);display:block;background:#fff;padding:14px;margin:14px 0}
-.link{background:none;border:0;text-decoration:underline;padding:0;color:var(--mid);font-size:15px}
 input{font:700 28px/1 "Noto Sans TC",sans-serif;letter-spacing:.2em;width:170px;height:56px;text-align:center;border:2px solid var(--ink);border-radius:10px;background:#fff;color:var(--ink);display:block;margin:8px 0}
 input:focus-visible{outline:3px solid var(--red);outline-offset:3px}
 .warn{background:#fbe3df;color:#7d1a0d;border-radius:10px;padding:10px 16px;margin:0 0 16px;font-weight:700}.warn p{margin:.2em 0}
@@ -2570,7 +2569,7 @@ const V={
  wait(){join();const e=EVENTS[S.i],o=e?.o[S.picks[S.i]],end=S.i===EVENTS.length-1;
   if(pos>S.i)return advance();
   const facts=e&&(!linked||(talking&&pos===S.i));draw(e?e.s:0);
-  show((e?bars():'')+`<h2 tabindex="-1">${e?(facts?'真實歷史是這樣':linked?'選好了，等大家選完':'選好了，看台上'):'準備出發'}</h2><p>${e?'你選擇：'+o.t+'。<br>'+diff(o.d):'你是「'+ROLES[S.role].n+'」。'}</p>${facts?`<div class="fact">${e.f.map(t=>`<p>${t}</p>`).join('')}</div>`:''}<p>${linked?(e?'主持人講完後，這裡會自動換到'+(end?'你的結局。':'下一題。'):'主持人開始後，這裡會自動出現第一題。'):'聽主持人說「'+(e?(end?'看結局':'下一題'):'開始')+'」再按。'}</p><button class="${linked?'link':'go'}" id="next">${linked?'台上已經換了，這裡沒動？按這裡':e?(end?'看結局':'下一題'):'開始'}</button>`);
+  show((e?bars():'')+`<h2 tabindex="-1">${e?(facts?'真實歷史是這樣':linked?'選好了，等大家選完':'選好了，看台上'):'準備出發'}</h2><p>${e?'你選擇：'+o.t+'。<br>'+diff(o.d):'你是「'+ROLES[S.role].n+'」。'}</p>${facts?`<div class="fact">${e.f.map(t=>`<p>${t}</p>`).join('')}</div>`:''}<p>${linked?(e?'主持人講完後，這裡會自動換到'+(end?'你的結局。':'下一題。'):'主持人開始後，這裡會自動出現第一題。'):'聽主持人說「'+(e?(end?'看結局':'下一題'):'開始')+'」再按。'}</p>${linked?'':`<button class="go" id="next">${e?(end?'看結局':'下一題'):'開始'}</button>`}`);
   on('#next',advance)},
  fact(){const e=EVENTS[S.i],o=e.o[S.picks[S.i]],end=S.i===EVENTS.length-1;draw(e.s);
   show(bars()+`<h2 tabindex="-1">你選擇：${o.t}</h2><p>${diff(o.d)}</p><div class="fact">${e.f.map(t=>`<p>${t}</p>`).join('')}</div><button class="go">${end?'看結局':'前往下一個分歧點'}</button>`);
