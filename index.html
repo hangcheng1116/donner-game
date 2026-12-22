@@ -2520,7 +2520,7 @@ let synced=false,hosting=false,seen=null;const enterHost=()=>{if(okHost&&synced&
  if(seen&&seen.run&&seen.i<N0){run=seen.run;H={i:seen.i,talk:!!seen.talk};watch()}else{newRun();H={i:-1,talk:false};push()}}host()};
 const HOST_CODE='111'; // 主持人密碼
 let okHost=false;
-const gate=()=>{draw(0);show(`<h2 tabindex="-1">主持人登入</h2><form><label for="pw">輸入主持人密碼</label><input id="pw" inputmode="numeric" maxlength="8" autocomplete="off"><p class="late" role="alert"></p><button class="go">進入主持畫面</button><button type="button" class="alt">返回</button></form>`);
+const gate=()=>{draw(0);show(`<h2 tabindex="-1">主持人登入</h2><form><label for="pw">輸入主持人密碼</label><input id="pw" style="-webkit-text-security:disc" spellcheck="false" inputmode="numeric" maxlength="8" autocomplete="off"><p class="late" role="alert"></p><button class="go">進入主持畫面</button><button type="button" class="alt">返回</button></form>`);
  main.querySelector('form').addEventListener('submit',e=>{e.preventDefault();if($('#pw').value.trim()===HOST_CODE){okHost=true;enterHost()}else main.querySelector('.late').textContent='密碼不對，再試一次。'});
  on('.alt',()=>{location.hash=''})};
 const host=()=>{clearTimeout(clock);if(!okHost)return gate();const e=EVENTS[H.i],last=H.i===N0-1;draw(e?e.s:H.i<0?0:4);
@@ -2537,8 +2537,8 @@ const host=()=>{clearTimeout(clock);if(!okHost)return gate();const e=EVENTS[H.i]
 const connect=async()=>{const base=DB_URL.trim().replace(/\/+$/,'');if(!base)return;
  const url=base+'/show.json';
  ref={set:async d=>{const x=await fetch(url,{method:'PUT',body:JSON.stringify({...d,code:HOST_CODE})});if(!x.ok)throw Error(x.status)}};
- let pid='';try{pid=sessionStorage.getItem('pid')||''}catch{}
- if(!pid){pid=Array.from(crypto.getRandomValues(new Uint8Array(6)),x=>x.toString(16).padStart(2,'0')).join('');try{sessionStorage.setItem('pid',pid)}catch{}}
+ let pid='';try{pid=localStorage.getItem('pid')||''}catch{}
+ if(!pid){pid=Array.from(crypto.getRandomValues(new Uint8Array(6)),x=>x.toString(16).padStart(2,'0')).join('');try{localStorage.setItem('pid',pid)}catch{}}
  vote=async(k,v)=>{if(!run)return;const u=`${base}/votes/${run}/${k}/${pid}.json`;
   for(let n=0;n<4;n++){try{const x=await fetch(u,{method:'PUT',body:JSON.stringify(v)});if(x.ok||x.status<500)return}catch{}await new Promise(z=>setTimeout(z,700*(n+1)))}};
  let vs;watch=()=>{vs?.close();tally=null;statMsg='';if(!run)return;
