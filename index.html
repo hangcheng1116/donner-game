@@ -39,7 +39,7 @@ main{flex:1;padding:22px max(5vw,18px) 40px;width:100%;max-width:760px;margin:0 
 .bars .low i{background:var(--red)}.bars .low{color:var(--red);font-weight:700}
 .time{height:5px;background:var(--soft);margin-top:14px}
 .time i{display:block;height:100%;width:100%;background:var(--mid);transform-origin:left}
-.time.run i{animation:shrink 30s linear forwards}
+.time.run i{animation:shrink 40s linear forwards}
 @keyframes shrink{to{transform:scaleX(0)}}
 .fact{background:var(--ink);color:#fff;padding:16px 20px;border-radius:12px;margin:18px 0}
 .fact p{margin:.4em 0}
@@ -2505,7 +2505,7 @@ const paint=()=>{const box=$('#tally');if(!box)return;
  const v=cnt('q'+H.i),n=v.length;
  if(!H.talk){box.innerHTML=`<p><b>${n&&n>=j?'大家都選好了':'已作答'} ${n} / ${Math.max(j,n)} 人</b></p>`;return}
  box.innerHTML=`<div class="tally">${EVENTS[H.i].o.map((o,i)=>{const c=v.filter(x=>Number(x)===i).length,p=n?Math.round(c/n*100):0;return`<div>${'ABCD'[i]}<span><i style="width:${p}%"></i><u>${o.t}</u></span><em>${p}%（${c}）</em></div>`}).join('')}</div>`};
-let pos=-1,linked=false,ref=null,H={i:-1,talk:false},saving=Promise.resolve(),syncErr=false;
+let pos=-1,talking=false,linked=false,ref=null,H={i:-1,talk:false},saving=Promise.resolve(),syncErr=false;
 const N0=EVENTS.length;
 // 選好角色、也知道場次之後，登記一次「已加入」
 let joined='';const join=()=>{if(run&&joined!==run&&!S.solo&&S.role!==null&&S.v!=='end'&&S.v!=='start'){joined=run;vote('j',1)}};
@@ -2528,12 +2528,12 @@ const host=()=>{clearTimeout(clock);if(!okHost)return gate();const e=EVENTS[H.i]
  show(`<div class="host">`+(H.i<0?`<h2 tabindex="-1">掃碼加入車隊</h2><svg class="qr" viewBox="-1 -1 ${QN+2} ${QN+2}" role="img" aria-label="加入遊戲的 QR code"><path d="${QR}" fill="#14233a"/></svg><p>按「跟全班一起玩」，選好角色後等待。</p><div id="tally"></div><button class="go">開始第一題</button>`
   :!e?`<h2 tabindex="-1">你守住了自己選的信念嗎？</h2><div id="tally"></div><div class="kinds">${Object.entries({hold:'每次都守住：史坦頓、塔姆森',back:'走偏了，最後回到初衷：里德',sway:'信念跟著處境改變：布林',away:'離開後，沒有再回去'}).map(([k,t])=>`<p><b>${TYPES[k][0]}</b><br>${t}</p>`).join('')}</div><button class="go">重新開始</button>`
   :`<p>第 ${H.i+1} 題，共 ${N0} 題</p><h2 tabindex="-1">${e.h}</h2>`+(H.talk?`<div id="tally"></div><div class="fact">${e.f.map(t=>`<p>${t}</p>`).join('')}</div><button class="go">${last?'看結局':'下一題'}</button>`
-   :`<p>${e.p[1]}</p><ol type="A">${e.o.map(o=>`<li>${o.t}</li>`).join('')}</ol><p class="big" id="sec">30</p><div id="tally"></div><button class="go">直接開始講解</button>`))
+   :`<p>${e.p[1]}</p><ol type="A">${e.o.map(o=>`<li>${o.t}</li>`).join('')}</ol><p class="big" id="sec">40</p><div id="tally"></div><button class="go">直接開始講解</button>`))
   +(back?'<button class="alt">上一步</button>':'')+'<p class="note" id="sync"></p></div>');
  note();paint();
  on('.go',()=>step(H.i<0?{i:0,talk:false}:!e?{i:-1,talk:false}:H.talk?{i:H.i+1,talk:false}:{i:H.i,talk:true}));
  on('.alt',()=>step(back));
- if(e&&!H.talk){const t0=Date.now(),tick=()=>{const n=30-Math.floor((Date.now()-t0)/1000);if(n<=0)return step({i:H.i,talk:true});$('#sec').textContent=n;clock=setTimeout(tick,250)};tick()}};
+ if(e&&!H.talk){const t0=Date.now(),tick=()=>{const n=40-Math.floor((Date.now()-t0)/1000);if(n<=0)return step({i:H.i,talk:true});$('#sec').textContent=n;clock=setTimeout(tick,250)};tick()}};
 const connect=async()=>{const base=DB_URL.trim().replace(/\/+$/,'');if(!base)return;
  const url=base+'/show.json';
  ref={set:async d=>{const x=await fetch(url,{method:'PUT',body:JSON.stringify({...d,code:HOST_CODE})});if(!x.ok)throw Error(x.status)}};
@@ -2550,27 +2550,27 @@ const connect=async()=>{const base=DB_URL.trim().replace(/\/+$/,'');if(!base)ret
  let first=true;const es=new EventSource(url);
  es.addEventListener('put',m=>{const v=JSON.parse(m.data);if(v.path!=='/')return;
   const d=v.data,fresh=d&&Date.now()-d.at<36e5&&Number.isInteger(d.i),was=linked;
-  linked=true;synced=true;seen=fresh?d:null;pos=fresh?d.i:-1;if(!isHost()){run=fresh&&d.run||'';join()}
+  linked=true;synced=true;seen=fresh?d:null;pos=fresh?d.i:-1;const wt=talking;talking=!!(fresh&&d.talk);if(!isHost()){run=fresh&&d.run||'';join()}
   if(isHost()){if(okHost&&!hosting)enterHost();else note()}
-  else if(S.v==='wait'&&(pos>S.i||!was))V.wait();
+  else if(S.v==='wait'&&(pos>S.i||!was||wt!==talking))V.wait();
   first=false});
  es.onerror=()=>{if(!linked)return;linked=false;if(!isHost()&&S.v==='wait')V.wait()}};
 const SITE=location.href.split('#')[0],QC=qrcode(0,'M');QC.addData(SITE);QC.make();const QN=QC.getModuleCount();
 let QR='';for(let y=0;y<QN;y++)for(let x=0;x<QN;x++)if(QC.isDark(y,x))QR+=`M${x} ${y}h1v1h-1z`;
 const V={
  start(){draw(0);if(main.innerHTML!==startHTML)show(startHTML);on('#host',()=>{location.hash='host'});on('#start',()=>{S.solo=false;go('role')});on('#solo',()=>{S.solo=true;go('role')})},
- role(){draw(0);show(`<h2 tabindex="-1">這趟路，你想當哪一種人？</h2><p>選一個你覺得最像自己的角色。</p><p class="note">糧食、體力、信任太低時，有些選項會被鎖住；歸零還會受罰。</p><div class="opts">${ROLES.map(r=>`<button class="opt"><b>${r.n}</b><span>${r.t}</span><span>糧食 ${r.m[0]}　體力 ${r.m[1]}　信任 ${r.m[2]}</span></button>`).join('')}</div>`);
+ role(){draw(0);show(`<h2 tabindex="-1">平常的你，最像哪一種人？</h2><p>請選<b>最接近真實的你</b>的角色，不是你最欣賞的，也不是看起來最厲害的。</p><p>接下來，你會帶著這個自己，走進唐納大隊當年真正遇過的處境。每一題都照你當下真正會做的選。</p><p class="note">糧食、體力、信任太低時，有些選項會被鎖住；歸零還會受罰。</p><div class="opts">${ROLES.map(r=>`<button class="opt"><b>${r.n}</b><span>${r.t}</span><span>糧食 ${r.m[0]}　體力 ${r.m[1]}　信任 ${r.m[2]}</span></button>`).join('')}</div>`);
   on('.opt',i=>{S.role=i;S.i=-1;S.m=[...ROLES[i].m];S.w=[];S.hurt=false;S.picks=[];S.late=false;S.solo?advance():go('wait')})},
  event(){const e=EVENTS[S.i];draw(e.s);
   show(bars()+(e.pre?`<p class="note">${e.pre[1]}</p>`:'')+(S.w.length?`<div class="warn">${S.w.map(t=>`<p>${t}</p>`).join('')}</div>`:'')+`<h2 tabindex="-1">${e.h}</h2>${e.p.map(t=>`<p>${t}</p>`).join('')}${S.late?'':'<div class="time run"><i></i></div>'}<p class="late">${S.late?LATE:''}</p><div class="opts">${e.o.map((o,i)=>{const k=lack(S.m,o);return k<0?`<button class="opt"><b>${'ABCD'[i]}　${o.t}</b><span>${o.h}</span></button>`:`<button class="opt lock" aria-disabled="true"><span style="font-size:inherit;color:inherit"><b>${'ABCD'[i]}　${o.t}</b><span>不能選：${LAB[k]}不夠</span></span><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="15" fill="none" stroke="#c8321f" stroke-width="5"/><path d="M9.5 9.5l21 21" stroke="#c8321f" stroke-width="5"/></svg></button>`}).join('')}</div>`);
   on('.opt',i=>{const b=main.querySelectorAll('.opt')[i];
    if(b.classList.contains('lock')){b.classList.remove('no');void b.offsetWidth;b.classList.add('no');navigator.vibrate?.(60);b.querySelector('span span').textContent=LAB[lack(S.m,e.o[i])]+'太低，這個不能選，請選別的';return}
    if(!S.solo)vote('q'+S.i,i);S.picks.push(i);S.m=add(S.m,e.o[i].d);S.late=false;go(S.solo?'fact':'wait')});
-  if(!S.late)clock=setTimeout(()=>{S.late=true;S.m=add(S.m,[0,0,-1]);main.querySelector('.bars').outerHTML=bars();main.querySelector('.late').textContent=LATE},30000)},
+  if(!S.late)clock=setTimeout(()=>{S.late=true;S.m=add(S.m,[0,0,-1]);main.querySelector('.bars').outerHTML=bars();main.querySelector('.late').textContent=LATE},40000)},
  wait(){join();const e=EVENTS[S.i],o=e?.o[S.picks[S.i]],end=S.i===EVENTS.length-1;
   if(pos>S.i)return advance();
-  draw(e?e.s:0);
-  show((e?bars():'')+`<h2 tabindex="-1">${e?'選好了，看台上':'準備出發'}</h2><p>${e?'你選擇：'+o.t+'。<br>'+diff(o.d):'你是「'+ROLES[S.role].n+'」。'}</p><p>${linked?(e?'主持人講完後，這裡會自動換到'+(end?'你的結局。':'下一題。'):'主持人開始後，這裡會自動出現第一題。'):'聽主持人說「'+(e?(end?'看結局':'下一題'):'開始')+'」再按。'}</p><button class="${linked?'link':'go'}" id="next">${linked?'台上已經換了，這裡沒動？按這裡':e?(end?'看結局':'下一題'):'開始'}</button>`);
+  const facts=e&&(!linked||(talking&&pos===S.i));draw(e?e.s:0);
+  show((e?bars():'')+`<h2 tabindex="-1">${e?(facts?'真實歷史是這樣':linked?'選好了，等大家選完':'選好了，看台上'):'準備出發'}</h2><p>${e?'你選擇：'+o.t+'。<br>'+diff(o.d):'你是「'+ROLES[S.role].n+'」。'}</p>${facts?`<div class="fact">${e.f.map(t=>`<p>${t}</p>`).join('')}</div>`:''}<p>${linked?(e?'主持人講完後，這裡會自動換到'+(end?'你的結局。':'下一題。'):'主持人開始後，這裡會自動出現第一題。'):'聽主持人說「'+(e?(end?'看結局':'下一題'):'開始')+'」再按。'}</p><button class="${linked?'link':'go'}" id="next">${linked?'台上已經換了，這裡沒動？按這裡':e?(end?'看結局':'下一題'):'開始'}</button>`);
   on('#next',advance)},
  fact(){const e=EVENTS[S.i],o=e.o[S.picks[S.i]],end=S.i===EVENTS.length-1;draw(e.s);
   show(bars()+`<h2 tabindex="-1">你選擇：${o.t}</h2><p>${diff(o.d)}</p><div class="fact">${e.f.map(t=>`<p>${t}</p>`).join('')}</div><button class="go">${end?'看結局':'前往下一個分歧點'}</button>`);
