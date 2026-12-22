@@ -2388,10 +2388,10 @@ const $=s=>document.querySelector(s),main=$('#main'),scene=$('#scene');
 /* ---------- 劇本：要改文字或數值，改這一區就好 ---------- */
 // m: 起始 [糧食, 體力, 信任]，滿分 10
 const ROLES=[
- {n:'守諾騎士',t:'答應過的事，再危險也要做到。',who:'stanton',m:[7,9,7]},
- {n:'摯愛守望者',t:'寧可一起受苦，也不丟下弱者。',who:'tamsen',m:[10,7,6]},
- {n:'務實家主',t:'資源有限，我要先讓家人活下來。',who:'breen',m:[9,7,5]},
- {n:'絕對求生者',t:'活下去最重要，其他以後再說。',who:'keseberg',m:[7,9,4]}];
+ {n:'守諾騎士',t:'答應過的事，再危險也要做到。',m:[7,9,7]},
+ {n:'摯愛守望者',t:'寧可一起受苦，也不丟下弱者。',m:[10,7,6]},
+ {n:'務實家主',t:'資源有限，我要先讓家人活下來。',m:[9,7,5]},
+ {n:'絕對求生者',t:'活下去最重要，其他以後再說。',m:[7,9,4]}];
 // 每個選項：t 選項文字、h 提示、d 影響 [糧食, 體力, 信任]、
 //   p 四個角色各得幾分 [騎士, 守望者, 家主, 求生者]，每題滿分 15+20+20+20+25 = 100
 //   need 門檻 [糧食, 體力, 信任]，不夠就不能選
@@ -2400,9 +2400,9 @@ const EVENTS=[
  {h:'沒有人想聽的警告',k:'警告',s:1,max:15,
   p:['車隊來到岔路。有人保證，走新捷徑能省下 350 英里。','一位剛從那邊過來的老友卻私下告訴你：篷車過不去。多數人已經想走捷徑了，你要說嗎？'],
   o:[{t:'先不說，免得引起恐慌',h:'消息未必正確，大家也已經決定了',d:[0,0,1],p:[3,3,10,11]},
-     {t:'當眾說出警告，要求重新表決',h:'大家可能會嫌你拖累行程',d:[0,0,-2],p:[15,11,5,3]},
+     {t:'當眾說出警告，要求重新表決',h:'大家可能會嫌你拖累行程',d:[0,0,-2],p:[15,11,3,3]},
      {t:'替自己家多備一些糧食',h:'不管走哪條路都用得到',d:[2,0,-1],p:[0,0,15,15]},
-     {t:'提議先探路，自己報名去',h:'多走一趟，但能確認真假',d:[0,-2,1],p:[12,15,7,2]}],
+     {t:'提議先探路，自己報名去',h:'多走一趟，但能確認真假',d:[0,-2,1],p:[12,15,5,2]}],
   f:['車隊最後還是走了捷徑。實際上它多出約 125 英里，光是穿越鹽漠就花了六天，原本說只要兩天。','真實歷史中，克萊曼（James Clyman）確實當面警告過里德，但沒有被採納。']},
  {h:'路邊的老人',k:'老人',s:2,max:20,pre:[[-1,-1,0],'穿越鹽漠比預期久，糧食和體力都少了一點。'],
   p:['出了沙漠，牛一頭頭倒下。老人哈庫普被趕下別人的車，雙腳腫裂，走不動了。','他走到你的車旁，問能不能載他一程。你的牛也快撐不住了。'],
@@ -2415,8 +2415,8 @@ const EVENTS=[
   p:['里德在爭吵中失手殺了一名車夫。有人想吊死他，最後大家決定：趕他走，不給武器。','獨自走進荒野，幾乎等於送死。他的妻小還在隊伍裡。你怎麼做？'],
   o:[{t:'當眾反對，要求讓他帶槍走',h:'死者的朋友會恨你',d:[0,0,-2],p:[20,14,8,3],need:[0,0,3]},
      {t:'保持沉默',h:'你還有家人要顧，不能得罪人',d:[0,0,-1],p:[6,5,20,14]},
-     {t:'贊成趕他走',h:'隊伍需要規矩，也少一個人吃飯',d:[1,0,0],p:[8,0,13,20]},
-     {t:'半夜偷偷送槍和食物給他',h:'自己少一份，被發現就糟了',d:[-2,0,1],p:[13,20,5,2],need:[2,0,0]}],
+     {t:'贊成趕他走',h:'隊伍需要規矩，也少一個人吃飯',d:[1,0,0],p:[8,0,12,20]},
+     {t:'半夜偷偷送槍和食物給他',h:'自己少一份，被發現就糟了',d:[-2,0,1],p:[13,20,3,2],need:[2,0,0]}],
   f:['真實歷史中，里德沒帶武器就離開了。他的女兒維吉妮亞偷偷追上去，送了槍和食物。','記住這個人，他後來還會出現。']},
  {h:'誰去求援',k:'求援',s:6,max:20,pre:[[-2,-1,0],'大雪封住山口，你們困在湖邊好幾週。糧食和體力都下降了。'],
   p:['牛吃完了，有人開始煮牛皮。再等下去，所有人都會餓死。','有人做了雪鞋，要翻山求援。還有力氣的人不多，你是其中一個。去的人，很可能回不來。'],
@@ -2427,17 +2427,21 @@ const EVENTS=[
   f:['真實歷史中，求援隊走了 33 天，繼續前進的 15 人只有 7 人活著抵達。','史坦頓原本早已安全抵達加州，卻依約帶補給回來，又陪他們上路，最後走不動，要同伴先走。']},
  {h:'只能帶走能走的人',k:'告別',s:4,max:25,pre:[[-1,-1,0],'又過了一個多月。就算你曾跟著出發，也因雪太深折回營地。現在，搜救隊終於翻過山口。'],
   p:['搜救隊的糧食很少，下一場暴風雪快來了。你的伴侶重病，走不了。','隊長說：能走的人現在就走，不保證還有下一隊。'],
-  o:[{t:'送孩子下山，再跟下一隊回來',h:'要翻兩次雪山',d:[-1,-2,2],p:[25,18,15,5],need:[0,2,0]},
+  o:[{t:'送孩子下山，再跟下一隊回來',h:'要翻兩次雪山',d:[-1,-2,2],p:[25,18,11,5],need:[0,2,0]},
      {t:'好好告別，帶孩子一起下山',h:'孩子需要活著的父母',d:[0,-1,0],p:[10,9,25,18]},
-     {t:'把孩子交給搜救隊，自己留下',h:'伴侶不會孤單，但你可能走不了',d:[-2,-4,1],p:[17,25,7,0]},
+     {t:'把孩子交給搜救隊，自己留下',h:'伴侶不會孤單，但你可能走不了',d:[-2,-4,1],p:[17,25,5,0]},
      {t:'帶上剩下的食物，自己先走',h:'體力好的人才走得到',d:[2,0,-3],p:[0,0,10,25]}],
   f:['真實歷史中，塔姆森·唐納讓女兒們跟搜救隊離開，自己回去陪重傷的丈夫，兩人都沒有活下來。','里德則是先抵達加州，再帶著第二支搜救隊回來，找到了自己的孩子。']}].filter(e=>!e.off);
+// [名字, 介紹, 五題各最像哪個選項（0=A 1=B 2=C 3=D）]。只依史料中的行為推想，是遊戲簡化
 const WHO={
- stanton:['查爾斯·史坦頓','單身，隊伍裡沒有他的家人。他已經平安抵達加州，仍依約把補給帶回山裡，最後死在求援的路上。'],
- tamsen:['塔姆森·唐納','她有機會離開，卻選擇送走女兒，回去陪伴垂死的丈夫。'],
- keseberg:['路易斯·凱斯伯格','他把老人趕下車，也是營地最後一名獲救者。他被指控殺人，提告誹謗後勝訴，卻只獲賠一美元。他是不是真的那麼壞，至今仍有爭議。'],
- reed:['詹姆斯·里德','他在衝突中殺了人，被車隊放逐，離開妻小。後來他帶著搜救隊翻回雪山，救出了孩子。'],
- breen:['派屈克·布林','他每天寫日記、禱告，卻先拒絕了里德家的孩子，後來才讓他們進屋。他們一家九口全部活了下來。']};
+ stanton:['查爾斯·史坦頓','單身，隊伍裡沒有他的家人。他已經平安抵達加州，仍依約把補給帶回山裡，最後死在求援的路上。',[3,1,0,3,0]],
+ eddy:['威廉·艾迪','老人被丟下時，他懇求大家回頭找人，但沒有人答應。後來他跟著求援隊翻山，走了 33 天，是活著抵達的七人之一。',[1,2,1,3,0]],
+ virginia:['維吉妮亞·里德','父親被放逐後，她偷偷追上去，把槍和食物交給他。她當時只是個少女，卻做了大人不敢做的事。',[0,2,3,0,1]],
+ tamsen:['塔姆森·唐納','她有機會離開，卻選擇送走女兒，回去陪伴垂死的丈夫。',[1,2,3,2,2]],
+ reed:['詹姆斯·里德','他聽過警告，仍主張走捷徑；後來在衝突中殺了人，被車隊放逐。但他抵達加州後，又帶著搜救隊翻回雪山找孩子。',[0,3,0,3,0]],
+ breen:['派屈克·布林','他每天寫日記、禱告，卻先拒絕了里德家的孩子，後來才讓他們進屋。他們一家九口全部活了下來。',[0,3,1,0,1]],
+ graves:['富蘭克林·格雷夫斯','他把一頭餓死的牛賣給斷糧的艾迪，收了 25 美元。但求援隊出發時，他也走在裡面，最後死在路上。',[2,3,2,3,1]],
+ keseberg:['路易斯·凱斯伯格','他把老人趕下車，也是營地最後一名獲救者。他被指控殺人，提告誹謗後勝訴，卻只獲賠一美元。他是不是真的那麼壞，至今仍有爭議。',[2,0,2,1,3]]};
 const TYPES={
  hold:['始終如一','每一次選擇都沒有離開你的信念。問題是：你守住了，但代價由誰來付？'],
  back:['有偏離，但又回來','你曾經離開自己選的信念，最後還是走了回來。堅持也許不是從不動搖，而是發現走偏時，還願意回頭。'],
@@ -2449,6 +2453,10 @@ const LAB=['糧食','體力','信任'],clamp=v=>Math.max(0,Math.min(10,v));
 const add=(m,d)=>m.map((v,i)=>clamp(v+d[i]));
 // 每題拿到六成以上，算是守住信念；起點視為守住
 const classify=held=>{let n=0,p=true;for(const x of held){n+=x!==p;p=x}return n===0?'hold':n===1?'away':n===2?'back':'sway'};
+// 最像誰：選項完全相同最高分，不同時看兩個選項的性質有多接近
+const alike=picks=>{let best='',top=-1;for(const[k,w]of Object.entries(WHO)){let t=0;
+ picks.forEach((x,i)=>{const e=EVENTS[i],a=e.o[x].p,b=e.o[w[2][i]].p;t+=(x===w[2][i]?1:0)+1-a.reduce((n,v,q)=>n+Math.abs(v-b[q]),0)/(4*e.max)});
+ if(t>top+1e-9){top=t;best=k}}return best};
 const lack=(m,o)=>(o.need||[]).findIndex((v,i)=>m[i]<v);
 // 進入下一題前：先扣消耗，再處罰見底的數值
 const enter=(m,e,hurt)=>{const w=[];if(e.pre)m=add(m,e.pre[0]);
@@ -2457,7 +2465,9 @@ const enter=(m,e,hurt)=>{const w=[];if(e.pre)m=add(m,e.pre[0]);
  if(m[1]===0){if(m[2]>=5){m=add(m,[0,3,-2]);w.push('你昏倒了，同伴輪流扶你走：體力 +3、信任 −2。')}
   else{m=add(m,[-1,2,0]);hurt=true;w.push('你昏倒了，沒有人回頭。你自己爬起來，但腳凍傷了。')}}
  return{m,w,hurt}};
-const fate=(m,hurt)=>{const ok=m[0]>0&&m[1]>0&&!hurt;if(ok)return[true,'你活著走出了雪山。'];
+const fate=(m,hurt,stay)=>{const ok=m[0]>0&&m[1]>0&&!hurt;
+ if(stay)return ok?[true,'你陪伴侶走到最後，等到下一批搜救隊才下山。']:m[2]>=8?[true,'你陪伴侶走到最後。你也撐不住了，但信任你的人回來把你背下山。']:[false,'你陪在伴侶身邊，沒有等到下一批搜救隊。'];
+if(ok)return[true,'你活著走出了雪山。'];
  if(m[2]>=8)return[true,'你撐不住了，但信任你的人把你背下了山。'];
  return[false,hurt?'凍傷讓你走不快，你沒能走出雪山。':m[0]===0?'糧食耗盡，你沒能走出雪山。':'體力耗盡，你沒能走出雪山。']};
 let clock;
@@ -2501,13 +2511,19 @@ const paint=()=>{const box=$('#tally');if(!box)return;
  const j=cnt('j').length;
  if(H.i<0){box.innerHTML=`<p><b>已加入 ${j} 人</b></p>`;return}
  if(H.i>=N0){const v=cnt('e').map(Number);box.innerHTML=v.length?`<p style="margin:0">全班平均守住了（${v.length} 人完成）</p><p class="score">${Math.round(v.reduce((a,b)=>a+b,0)/v.length)}%</p>`:'<p>等大家看到結局…</p>';return}
- const v=cnt('q'+H.i),n=v.length;
- if(!H.talk){box.innerHTML=`<p><b>${n&&n>=j?'大家都選好了':'已作答'} ${n} / ${Math.max(j,n)} 人</b></p>`;return}
+ const v=cnt('q'+H.i),n=v.length,base=H.i?cnt('q'+(H.i-1)).length:j;
+ if(!H.talk){box.innerHTML=`<p><b>${n&&n>=base?'大家都選好了':'已作答'} ${n} / ${Math.max(base,n)} 人</b></p>`;return}
  box.innerHTML=`<div class="tally">${EVENTS[H.i].o.map((o,i)=>{const c=v.filter(x=>Number(x)===i).length,p=n?Math.round(c/n*100):0;return`<div>${'ABCD'[i]}<span><i style="width:${p}%"></i><u>${o.t}</u></span><em>${p}%（${c}）</em></div>`}).join('')}</div>`};
 let pos=-1,talking=false,linked=false,ref=null,H={i:-1,talk:false},saving=Promise.resolve(),syncErr=false;
 const N0=EVENTS.length;
 // 選好角色、也知道場次之後，登記一次「已加入」
-let joined='';const join=()=>{if(run&&joined!==run&&!S.solo&&S.role!==null&&S.v!=='end'&&S.v!=='start'){joined=run;vote('j',1)}};
+const KEY='donner-save',save=()=>{if(S.solo||S.role===null||!S.run)return;try{localStorage.setItem(KEY,JSON.stringify({S,at:Date.now()}))}catch{}};
+const onRun=()=>{if(!run||S.solo)return;
+ if(S.v==='start'){let d;try{d=JSON.parse(localStorage.getItem(KEY))}catch{}
+  if(d?.S?.n===S.n&&d.S.run===run&&d.S.v!=='end'&&V[d.S.v]&&Date.now()-d.at<36e5){S=d.S;joined=run;go(S.v)}}
+ else if(S.run&&S.run!==run&&S.v!=='end'){S={...S,v:'role',run:'',late:false,role:null,i:-1,w:[],hurt:false,sent:false,picks:[]};go('role')}
+ join()};
+let joined='';const join=()=>{if(run&&joined!==run&&!S.solo&&S.role!==null&&S.v!=='end'&&S.v!=='start'){joined=run;S.run=run;vote('j',1);save()}};
 const advance=()=>{S.i++;if(S.i>=N0)return go('end');const x=enter(S.m,EVENTS[S.i],S.hurt);S.m=x.m;S.w=x.w;S.hurt=x.hurt;go('event')};
 const isHost=()=>location.hash==='#host';
 const push=()=>{if(!ref)return;const d={i:H.i,talk:H.talk,run,at:Date.now()};
@@ -2525,7 +2541,7 @@ const gate=()=>{draw(0);show(`<h2 tabindex="-1">主持人登入</h2><form><label
 const host=()=>{clearTimeout(clock);if(!okHost)return gate();const e=EVENTS[H.i],last=H.i===N0-1;draw(e?e.s:H.i<0?0:4);
  const back=H.i<0?null:H.talk?{i:H.i,talk:false}:{i:H.i-1,talk:H.i>0};
  show(`<div class="host">`+(H.i<0?`<h2 tabindex="-1">掃碼加入車隊</h2><svg class="qr" viewBox="-1 -1 ${QN+2} ${QN+2}" role="img" aria-label="加入遊戲的 QR code"><path d="${QR}" fill="#14233a"/></svg><p>按「跟全班一起玩」，選好角色後等待。</p><div id="tally"></div><button class="go">開始第一題</button>`
-  :!e?`<h2 tabindex="-1">你守住了自己選的信念嗎？</h2><div id="tally"></div><div class="kinds">${Object.entries({hold:'每次都守住：史坦頓、塔姆森',back:'走偏了，最後回到初衷：里德',sway:'信念跟著處境改變：布林',away:'離開後，沒有再回去'}).map(([k,t])=>`<p><b>${TYPES[k][0]}</b><br>${t}</p>`).join('')}</div><button class="go">重新開始</button>`
+  :!e?`<h2 tabindex="-1">你守住了自己選的信念嗎？</h2><div id="tally"></div><div class="kinds">${Object.entries({hold:'從頭到尾都守住，例如史坦頓',back:'走偏了，最後回到初衷，例如里德',sway:'信念跟著處境改變，例如布林',away:'離開後，沒有再回去'}).map(([k,t])=>`<p><b>${TYPES[k][0]}</b><br>${t}</p>`).join('')}</div><button class="go">重新開始</button>`
   :`<p>第 ${H.i+1} 題，共 ${N0} 題</p><h2 tabindex="-1">${e.h}</h2>`+(H.talk?`<div id="tally"></div><div class="fact">${e.f.map(t=>`<p>${t}</p>`).join('')}</div><button class="go">${last?'看結局':'下一題'}</button>`
    :`<p>${e.p[1]}</p><ol type="A">${e.o.map(o=>`<li>${o.t}</li>`).join('')}</ol><p class="big" id="sec">40</p><div id="tally"></div><button class="go">直接開始講解</button>`))
   +(back?'<button class="alt">上一步</button>':'')+'<p class="note" id="sync"></p></div>');
@@ -2549,7 +2565,7 @@ const connect=async()=>{const base=DB_URL.trim().replace(/\/+$/,'');if(!base)ret
  let first=true;const es=new EventSource(url);
  es.addEventListener('put',m=>{const v=JSON.parse(m.data);if(v.path!=='/')return;
   const d=v.data,fresh=d&&Date.now()-d.at<36e5&&Number.isInteger(d.i),was=linked;
-  linked=true;synced=true;seen=fresh?d:null;pos=fresh?d.i:-1;const wt=talking;talking=!!(fresh&&d.talk);if(!isHost()){run=fresh&&d.run||'';join()}
+  linked=true;synced=true;seen=fresh?d:null;pos=fresh?d.i:-1;const wt=talking;talking=!!(fresh&&d.talk);if(!isHost()){run=fresh&&d.run||'';onRun()}
   if(isHost()){if(okHost&&!hosting)enterHost();else note()}
   else if(S.v==='wait'&&(pos>S.i||!was||wt!==talking))V.wait();
   first=false});
@@ -2560,12 +2576,12 @@ const V={
  start(){draw(0);if(main.innerHTML!==startHTML)show(startHTML);on('#host',()=>{location.hash='host'});on('#start',()=>{S.solo=false;go('role')});on('#solo',()=>{S.solo=true;go('role')})},
  role(){draw(0);show(`<h2 tabindex="-1">平常的你，最像哪一種人？</h2><p>請選<b>最接近真實的你</b>的角色，不是你最欣賞的，也不是看起來最厲害的。</p><p>接下來，你會帶著這個自己，走進唐納大隊當年真正遇過的處境。每一題都照你當下真正會做的選。</p><p class="note">糧食、體力、信任太低時，有些選項會被鎖住；歸零還會受罰。</p><div class="opts">${ROLES.map(r=>`<button class="opt"><b>${r.n}</b><span>${r.t}</span><span>糧食 ${r.m[0]}　體力 ${r.m[1]}　信任 ${r.m[2]}</span></button>`).join('')}</div>`);
   on('.opt',i=>{S.role=i;S.i=-1;S.m=[...ROLES[i].m];S.w=[];S.hurt=false;S.picks=[];S.late=false;S.solo?advance():go('wait')})},
- event(){const e=EVENTS[S.i];draw(e.s);
-  show(bars()+(e.pre?`<p class="note">${e.pre[1]}</p>`:'')+(S.w.length?`<div class="warn">${S.w.map(t=>`<p>${t}</p>`).join('')}</div>`:'')+`<h2 tabindex="-1">${e.h}</h2>${e.p.map(t=>`<p>${t}</p>`).join('')}${S.late?'':'<div class="time run"><i></i></div>'}<p class="late">${S.late?LATE:''}</p><div class="opts">${e.o.map((o,i)=>{const k=lack(S.m,o);return k<0?`<button class="opt"><b>${'ABCD'[i]}　${o.t}</b><span>${o.h}</span></button>`:`<button class="opt lock" aria-disabled="true"><span style="font-size:inherit;color:inherit"><b>${'ABCD'[i]}　${o.t}</b><span>不能選：${LAB[k]}不夠</span></span><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="15" fill="none" stroke="#c8321f" stroke-width="5"/><path d="M9.5 9.5l21 21" stroke="#c8321f" stroke-width="5"/></svg></button>`}).join('')}</div>`);
+ event(){const e=EVENTS[S.i],behind=!S.solo&&linked&&pos>S.i;draw(e.s);
+  show(bars()+(e.pre?`<p class="note">${e.pre[1]}</p>`:'')+(S.w.length?`<div class="warn">${S.w.map(t=>`<p>${t}</p>`).join('')}</div>`:'')+`<h2 tabindex="-1">${e.h}</h2>${e.p.map(t=>`<p>${t}</p>`).join('')}${behind?`<p class="note"><b>台上已經到第 ${Math.min(pos+1,N0)} 題，先把前面的補選完，不計時。</b></p>`:S.late?'':'<div class="time run"><i></i></div>'}<p class="late">${S.late?LATE:''}</p><div class="opts">${e.o.map((o,i)=>{const k=lack(S.m,o);return k<0?`<button class="opt"><b>${'ABCD'[i]}　${o.t}</b><span>${o.h}</span></button>`:`<button class="opt lock" aria-disabled="true"><span style="font-size:inherit;color:inherit"><b>${'ABCD'[i]}　${o.t}</b><span>不能選：${LAB[k]}不夠</span></span><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="15" fill="none" stroke="#c8321f" stroke-width="5"/><path d="M9.5 9.5l21 21" stroke="#c8321f" stroke-width="5"/></svg></button>`}).join('')}</div>`);
   on('.opt',i=>{const b=main.querySelectorAll('.opt')[i];
    if(b.classList.contains('lock')){b.classList.remove('no');void b.offsetWidth;b.classList.add('no');navigator.vibrate?.(60);b.querySelector('span span').textContent=LAB[lack(S.m,e.o[i])]+'太低，這個不能選，請選別的';return}
    if(!S.solo)vote('q'+S.i,i);S.picks.push(i);S.m=add(S.m,e.o[i].d);S.late=false;go(S.solo?'fact':'wait')});
-  if(!S.late)clock=setTimeout(()=>{S.late=true;S.m=add(S.m,[0,0,-1]);main.querySelector('.bars').outerHTML=bars();main.querySelector('.late').textContent=LATE},40000)},
+  if(!S.late&&!behind)clock=setTimeout(()=>{S.late=true;S.m=add(S.m,[0,0,-1]);main.querySelector('.bars').outerHTML=bars();main.querySelector('.late').textContent=LATE},40000)},
  wait(){join();const e=EVENTS[S.i],o=e?.o[S.picks[S.i]],end=S.i===EVENTS.length-1;
   if(pos>S.i)return advance();
   const facts=e&&(!linked||(talking&&pos===S.i));draw(e?e.s:0);
@@ -2575,26 +2591,26 @@ const V={
   show(bars()+`<h2 tabindex="-1">你選擇：${o.t}</h2><p>${diff(o.d)}</p><div class="fact">${e.f.map(t=>`<p>${t}</p>`).join('')}</div><button class="go">${end?'看結局':'前往下一個分歧點'}</button>`);
   on('.go',advance)},
  end(){const r=ROLES[S.role],os=S.picks.map((p,i)=>EVENTS[i].o[p]),pts=os.map(o=>o.p[S.role]),sum=pts.reduce((a,b)=>a+b,0);
-  const k=classify(pts.map((v,i)=>v/EVENTS[i].max>=.6)),[live,how]=fate(S.m,S.hurt),kind=S.role<2;
-  const w=k==='hold'?r.who:k==='back'?(kind?'reed':'breen'):k==='away'?(kind?'breen':'reed'):'breen';
+  const hd=pts.map((v,i)=>v/EVENTS[i].max>=.6),nh=hd.filter(Boolean).length,k=classify(hd),say=k==='away'&&nh===0?'從第一個分歧點起，你的選擇就不像你選的角色。也許你選的是「想成為的人」，而不是「真正的自己」。':k==='away'&&nh===N0-1?'前面你都守住了，卻在最後一題放了手。是代價終於太大，還是這一次你有更在乎的事？':k==='back'&&nh===1?'前面你一直偏離，直到最後一刻才回頭。是什麼讓你改變主意？':TYPES[k][1],[live,how]=fate(S.m,S.hurt,EVENTS.at(-1).k==='告別'&&S.picks.at(-1)===2);
+  const w=alike(S.picks);
   if(!S.solo&&!S.sent){S.sent=true;vote('e',sum)}
   draw(live?4:0);
   show(`<p class="note" style="margin:0">你選了「${r.n}」，守住了</p><p class="score">${sum}%</p><h2 tabindex="-1">${TYPES[k][0]}</h2><p><b>${how}</b></p>
   <div class="rows">${pts.map((v,i)=>`<div>${EVENTS[i].k}<span><i style="width:${v/EVENTS[i].max*100}%"></i></span><em>${v} / ${EVENTS[i].max}</em><p>${os[i].t}</p></div>`).join('')}</div>
-  <p>${TYPES[k][1]}</p>${bars()}<div class="fact"><p><b>這條路最接近：${WHO[w][0]}</b></p><p>${WHO[w][1]}</p></div>
+  <p>${say}</p>${bars()}<div class="fact"><p><b>你做的選擇，最像：${WHO[w][0]}</b></p><p>${WHO[w][1]}</p></div>
   <button class="go">再走一次</button><button class="alt">複製結果</button>
   <details><summary>史實與遊戲設定說明</summary><p>87 人中有 48 人生還、39 人死亡（不同史料的算法略有差異）。隊伍中確實有人為了求生食用遺體；兩名原住民嚮導路易斯和薩爾瓦多則是被槍殺後遭食用。</p><p>百分比、三項數值和你的生死都是遊戲設定，不是歷史上的存活機率，也不是道德分數：同一個選擇，對不同角色的得分不一樣。人物對照是為了討論而簡化。</p><p>史實主要依據維基百科英文版 Donner Party 條目。</p></details>`);
-  on('.go',()=>{S={...S,v:'start',late:false,role:null,i:-1,w:[],hurt:false,sent:false,picks:[]};go('start')});
+  on('.go',()=>{S={...S,v:'start',late:false,role:null,i:-1,w:[],hurt:false,sent:false,run:'',picks:[]};go('start')});
   const c=main.querySelector('.alt');c.addEventListener('click',async()=>{const t=`《風雪中的信念試煉》我選「${r.n}」，守住了 ${sum}%：${TYPES[k][0]}。${how}最接近的歷史人物：${WHO[w][0]}。`;try{await navigator.clipboard.writeText(t);c.textContent='已複製'}catch{c.insertAdjacentHTML('afterend',`<p>${t}</p>`);c.remove()}})}
 };
-const go=v=>{clearTimeout(clock);S.v=v;V[v]()};
+const go=v=>{clearTimeout(clock);S.v=v;save();V[v]()};
 const route=()=>isHost()?host():go(S.v);
 addEventListener('hashchange',route);
 const hot=window.claude?.hot;hot?.snapshot?.(()=>({S,H,okHost}));
 const boot=d=>{if(d?.S?.n===S.n&&V[d.S.v]){S=d.S;H=d.H;okHost=!!d.okHost}route()};
 hot?.ready?hot.ready(boot):boot(hot?.data);
 connect().catch(()=>{});
-window.__t={EVENTS,ROLES,add,classify,lack,enter,fate};
+window.__t={EVENTS,ROLES,add,classify,lack,enter,fate,alike};
 }
 </script>
 </body>
